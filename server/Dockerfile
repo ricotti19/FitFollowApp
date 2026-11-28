@@ -7,13 +7,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir --extra-index-url https://pytorch.org -r requirements.txt
+RUN pip install --no-cache-dir --index-url https://pytorch.org torch torchvision
 
-RUN python -c "from transformers import CLIPModel, CLIPProcessor; CLIPProcessor.from_pretrained('openai/clip-vit-base-patch32'); CLIPModel.from_pretrained('openai/clip-vit-base-patch32')"
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
 ENV CLIP_ENABLED=true
+ENV HF_HOME=/tmp/hf_cache
 
 CMD ["sh", "-c", "gunicorn -w 1 -b 0.0.0.0:${PORT:-8001} --timeout 120 'app:create_app()'"]
