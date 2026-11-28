@@ -1,6 +1,6 @@
 [build]
 builder = "DOCKERFILE"
-dockerfilePath = "server/Dockerfile"
+dockerfilePath = "Dockerfile"
 
 [deploy]
-startCommand = "sh -c 'gunicorn -w 1 -b 0.0.0.0:${PORT:-8001} --timeout 120 app:app'"
+startCommand = "sh -c 'gunicorn -w 1 -b 0.0.0.0:${PORT:-8001} --timeout 120 \"app:create_app()\"'"
