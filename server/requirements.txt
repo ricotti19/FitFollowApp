@@ -4,5 +4,7 @@ numpy
 opencv-python-headless
 pillow
 mediapipe==0.10.14
+torch
+torchvision
 transformers
 huggingface-hub
