@@ -31,8 +31,9 @@ except ImportError:  # pragma: no cover
     model_mod = None
 
 MODELS_DIR = Path(__file__).parent / "models"
+
 MAX_BYTES = 10 * 1024 * 1024
-MAX_SIDE = 1280
+MAX_SIDE = 480
 
 
 class ModelStore:
@@ -116,8 +117,25 @@ def create_app(store: ModelStore | None = None, clip="default") -> Flask:
         pose_mod.get_backend()
     except Exception:
         pass
-    if clip is not None and not clip.available:
+
+        if clip is not None and not clip.available:
         clip.load()
+
+    _tox_pipe = None
+
+    def get_toxicity_pipe():
+        nonlocal _tox_pipe
+        if _tox_pipe is not None:
+            return _tox_pipe
+        try:
+            from transformers import pipeline
+            _tox_pipe = pipeline("text-classification", model="minuva/MiniLMv2-toxic-jigsaw-lite", top_k=None)
+            return _tox_pipe
+        except Exception as e:
+            print(f"[cv] toxicity model unavailable: {e}")
+            return False
+
+    get_toxicity_pipe()
 
     @app.get("/health")
     def health():
@@ -170,7 +188,7 @@ def create_app(store: ModelStore | None = None, clip="default") -> Flask:
             out["confidence"] = min(float(out.get("confidence", 0.0)), round(float(clip_prob), 4))
         elif not found and clip_prob is not None and clip_prob < 0.58:
             out["confidence"] = min(float(out.get("confidence", 0.0)), 0.35)
-            
+
         out["elapsedMs"] = round((time.perf_counter() - t0) * 1000)
         return jsonify(out)
 
@@ -224,23 +242,10 @@ def create_app(store: ModelStore | None = None, clip="default") -> Flask:
             requiresWeight=(best_mode == "weighted_strength"),
             mode=best_mode,
             score=round(activity_prob, 3),
-        )
-
-    _tox_pipe = None
-
-    def get_toxicity_pipe():
-        nonlocal _tox_pipe
-        if _tox_pipe is not None:
-            return _tox_pipe
-        try:
-            from transformers import pipeline
-            _tox_pipe = pipeline("text-classification", model="unitary/toxic-bert", top_k=None)
-            return _tox_pipe
-        except Exception as e:
-            print(f"[cv] toxicity model unavailable: {e}")
-            return False
-
+        )    
+    
     @app.post("/classify-comment")
+
     def classify_comment():
         data = request.get_json(silent=True) or {}
         text = str(data.get("text") or "").strip()
