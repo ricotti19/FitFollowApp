@@ -90,7 +90,7 @@ Node's native testing framework
 ## Deployment: 4-Service Distributed Cloud Architecture
   * MongoDB Atlas Cloud Database
   * Render Web Service for Node/Express API
-  * Railway to host the serverless Python ML & CV service 
+  * Railway to host the Python ML & CV service, using a dedicated containerized Gunicorn microservice
   * Vercel to host Frontend
 + Connected fitfollow-api.onrender.com to uptimerobot for as less latency as possible, considering we are on Render free tier
 
