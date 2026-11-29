@@ -1,5 +1,5 @@
 """
-Optional zero-shot workout detector using CLIP. Needs no training images.
+Workout detector using CLIP. Needs no training images.
 
 Why it is here: pose landmarks only exist when a person is in frame, and your pose classifier only knows the
 poses it was trained on. CLIP understands the whole scene ("a gym", "a barbell", "a runner on a trail") and
@@ -14,14 +14,18 @@ import os
 import threading
 from typing import Optional
 
+
+
 POSITIVE = [
     "a photo of a person working out in a gym",
     "a photo of a person lifting weights",
     "a photo of a person doing bodyweight exercises like push-ups, squats or lunges",
     "a photo of a person running or jogging outdoors",
     "a photo of a person doing yoga, stretching or pilates",
-    "a photo of a person cycling, swimming or playing a sport",    
+    "a photo of a person cycling, swimming or playing a sport",
     "a photo of gym equipment such as dumbbells, barbells and machines",
+    "a photo of a person taking a gym mirror selfie or fitness progress photo in workout attire",
+    "a photo of a muscular or athletic person flexing or posing in a gym or fitness studio",
     "a photo of a person eating a healthy salad, fresh fruit bowl, or clean post-workout meal",
     "a photo of a person holding a protein shaker bottle, hydration flask, or post-workout supplement",
 ]
@@ -31,11 +35,11 @@ NEGATIVE = [
     "a close-up photo of an empty plate or unattended food without a person exercising or meal prepping",
     "a photo of a meme, screenshot, or text on a plain background",
     "a photo of a landscape, nature scenery, or city street with no one exercising",
-    "a photo of a casual selfie of a person posing without exercising",
+    "a close-up face selfie in a car, bedroom, or restaurant with no workout gear or gym",
     "a photo of a pet, dog, cat, or animal",
     "a photo of an empty table, book, electronics, or inanimate object without a person",
     "a photo of a person lounging or being lazy on a couch or bed",
-    "a photo of a person sitting, standing, or talking casually without exercising",
+    "a photo of a person sitting at a desk, office, or casual street hangout",
     "a photo of a retail product, car, or building exterior",
     "a photo of a person in a bikini or swimsuit at the beach or pool",
     "a photo of a glamour selfie or formal evening dress",
