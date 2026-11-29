@@ -118,7 +118,7 @@ def create_app(store: ModelStore | None = None, clip="default") -> Flask:
     except Exception:
         pass
 
-        if clip is not None and not clip.available:
+    if clip is not None and not clip.available:
         clip.load()
 
     _tox_pipe = None
