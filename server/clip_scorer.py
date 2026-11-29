@@ -76,12 +76,14 @@ class ClipScorer:
                 import torch
                 from transformers import CLIPModel, CLIPProcessor
 
-                self._proc = CLIPProcessor.from_pretrained(self.model_name)
+                torch.set_num_threads(2)
+                self._proc = CLIPProcessor.from_pretrained(self.model_name, use_fast=True)
                 self._model = CLIPModel.from_pretrained(self.model_name).eval()
                 prompts = POSITIVE + NEGATIVE
                 t_in = self._proc(text=prompts, return_tensors="pt", padding=True, truncation=True)
                 with torch.no_grad():
                     tf = self._model.get_text_features(**t_in)
+                    tf = getattr(tf, "pooler_output", tf)
                     self._text_feats = tf / tf.norm(dim=-1, keepdim=True)
                 return True
             except Exception as e:
@@ -101,6 +103,7 @@ class ClipScorer:
         img_in = self._proc(images=pil_image, return_tensors="pt")
         with torch.no_grad():
             img_feat = self._model.get_image_features(**img_in)
+            img_feat = getattr(img_feat, "pooler_output", img_feat)
             img_feat = img_feat / img_feat.norm(dim=-1, keepdim=True)
             logit_scale = self._model.logit_scale.exp()
             probs = (logit_scale * (img_feat @ self._text_feats.T)).softmax(dim=1)[0]
@@ -117,8 +120,10 @@ class ClipScorer:
         c_in = self._proc(text=labels, return_tensors="pt", padding=True, truncation=True)
         with torch.no_grad():
             q_feat = self._model.get_text_features(**q_in)
+            q_feat = getattr(q_feat, "pooler_output", q_feat)
             q_feat = q_feat / q_feat.norm(dim=-1, keepdim=True)
             c_feat = self._model.get_text_features(**c_in)
+            c_feat = getattr(c_feat, "pooler_output", c_feat)
             c_feat = c_feat / c_feat.norm(dim=-1, keepdim=True)
             return (q_feat @ c_feat.T * scale).softmax(dim=-1).squeeze(0).tolist()
 
