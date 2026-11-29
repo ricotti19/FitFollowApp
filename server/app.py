@@ -164,10 +164,13 @@ def create_app(store: ModelStore | None = None, clip="default") -> Flask:
             clip_prob = clip.score(Image.fromarray(rgb))  # None if CLIP could not be loaded
 
         out = combine(found, vis, mlp_prob, clip_prob)
+        if clip_prob is not None and clip_prob >= 0.65 and found:
+            out["confidence"] = round(max(float(out.get("confidence", 0.0)), float(clip_prob)), 4)
         if clip_prob is not None and clip_prob < 0.35:
             out["confidence"] = min(float(out.get("confidence", 0.0)), round(float(clip_prob), 4))
         elif not found and clip_prob is not None and clip_prob < 0.58:
             out["confidence"] = min(float(out.get("confidence", 0.0)), 0.35)
+            
         out["elapsedMs"] = round((time.perf_counter() - t0) * 1000)
         return jsonify(out)
 
