@@ -1,3 +1,5 @@
+# Legacy Modal deployment entrypoint (migrated to Railway via server/Dockerfile + railway.toml)
+
 import os
 import sys
 import modal
