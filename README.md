@@ -20,7 +20,7 @@ Unlike Instagram, which optimizes for passive scrolling and photo aesthetics, Fi
 
 ## 📋 Project Structure:
 
-3-tier Client-Server architecture MERN Stack (MongoDB, Express.js, React.js, Node.js) with a dedicated Computer Vision microservice
+3-tier layered architecture using Client-Server communication, having a MERN Stack (MongoDB, Express.js, React.js, Node.js) with a dedicated Computer Vision microservice
 
 Express.js serves as the lightweight backend framework that bridges the React frontend and MongoDB database on top of Node.js runtime environment, minimizing boilerplate code as much as possible for setup/connection
 
