@@ -87,6 +87,9 @@ FitFollowApp/
 ## Testing
 Node's native testing framework
 
+Link to testing screenshots in case link in report pdf is unclickable: https://docs.google.com/presentation/d/1XzGXNr-OARzpBfptI2-cmOnLcoEaHkPVVGQ5G3wAbCQ/edit?slide=id.h5b405c024682640b_3_2#slide=id.h5b405c024682640b_3_2
+
+
 ## Deployment: 4-Service Distributed Cloud Architecture
   * MongoDB Atlas Cloud Database
   * Render Web Service for Node/Express API
